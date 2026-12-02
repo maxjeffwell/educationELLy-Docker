@@ -1,5 +1,20 @@
 import * as Sentry from '@sentry/node';
 
+// Paths hit by infrastructure, not users: Kubernetes probes (/health, /health/ready, every
+// few seconds) and the Prometheus scrape (/metrics). Tracing them spent the Sentry quota on
+// noise and opened a new connection to Sentry for every sampled probe.
+const PROBE_PATHS = ['/health', '/metrics'];
+
+/**
+ * @param {string} urlPath - path and query string of an incoming request
+ * @returns {boolean} true when the request is a probe or a metrics scrape
+ */
+export function isProbeRequest(urlPath) {
+  if (typeof urlPath !== 'string') return false;
+  const path = urlPath.split('?')[0];
+  return PROBE_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+}
+
 /**
  * Initialize Sentry error tracking for the Express application.
  * Must be called early in the application lifecycle, before routes are defined.
@@ -17,7 +32,7 @@ export function initSentry(app) {
     environment: process.env.NODE_ENV || 'development',
     tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
     integrations: [
-      Sentry.httpIntegration(),
+      Sentry.httpIntegration({ ignoreIncomingRequests: isProbeRequest }),
       Sentry.expressIntegration({ app }),
     ],
   });
