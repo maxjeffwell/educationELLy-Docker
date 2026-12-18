@@ -12,6 +12,7 @@ import {
   validatePaginationParams,
   validValues,
 } from './middleware/validation.js';
+import { aiUsageLimit } from './middleware/aiUsageLimit.js';
 import {
   generateStudyRecommendations,
   generateFlashcard,
@@ -564,7 +565,7 @@ const Router = (app) => {
    *       503:
    *         description: AI gateway unavailable
    */
-  app.post('/api/ai/study-recommendations', requireAuth, studyRecommendationsValidation, handleValidationErrors, generateStudyRecommendations);
+  app.post('/api/ai/study-recommendations', requireAuth, aiUsageLimit, studyRecommendationsValidation, handleValidationErrors, generateStudyRecommendations);
 
   /**
    * @swagger
@@ -588,7 +589,7 @@ const Router = (app) => {
    *       503:
    *         description: AI gateway unavailable
    */
-  app.post('/api/ai/flashcard', requireAuth, flashcardValidation, handleValidationErrors, generateFlashcard);
+  app.post('/api/ai/flashcard', requireAuth, aiUsageLimit, flashcardValidation, handleValidationErrors, generateFlashcard);
 
   /**
    * @swagger
@@ -612,7 +613,7 @@ const Router = (app) => {
    *       503:
    *         description: AI gateway unavailable
    */
-  app.post('/api/ai/quiz', requireAuth, quizValidation, handleValidationErrors, generateQuiz);
+  app.post('/api/ai/quiz', requireAuth, aiUsageLimit, quizValidation, handleValidationErrors, generateQuiz);
 
   /**
    * @swagger
@@ -636,7 +637,7 @@ const Router = (app) => {
    *       503:
    *         description: AI gateway unavailable
    */
-  app.post('/api/ai/chat', requireAuth, chatValidation, handleValidationErrors, chat);
+  app.post('/api/ai/chat', requireAuth, aiUsageLimit, chatValidation, handleValidationErrors, chat);
 
   /**
    * @swagger
